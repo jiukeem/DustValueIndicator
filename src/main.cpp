@@ -4,13 +4,8 @@
 const int LED_PIN = 23;
 const char* logFilePath = "/pm25_log.txt";
 
-int dummyPm25Values[] = {12, 28, 55, 90};
-int currentIndex = 0;
-
-
 // Function declarations
 int getDustValue();
-int getDummyDustValue();
 String getAirStatus(int pm25);
 String makeLogLine(int pm25, String status);
 void saveLog(String logLine);
@@ -52,20 +47,24 @@ void loop() {
 }
 
 int getDustValue() {
-  return getDummyDustValue();
-}
+  Serial.println();
+  Serial.println("Enter PM2.5 value and press Enter:");
 
-int getDummyDustValue() {
-  int value = dummyPm25Values[currentIndex];
-
-  currentIndex++;
-
-  if (currentIndex >= 4) {
-    currentIndex = 0;
+  while(!Serial.available()) {
+    delay(100);
   }
 
-  return value;
+  String input = Serial.readStringUntil('\n');
+  input.trim();
+
+  int pm25 = input.toInt();
+
+  Serial.print("Input PM2.5: ");
+  Serial.println(pm25);
+
+  return pm25;
 }
+
 
 String getAirStatus(int pm25) {
   if (pm25 <= 15) {
