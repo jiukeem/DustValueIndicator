@@ -1,5 +1,7 @@
 #include <Arduino.h>
 #include <LittleFS.h>
+#include <WiFi.h>
+#include "secrets.h"
 
 const int LED_PIN = 23;
 const char* logFilePath = "/pm25_log.txt";
@@ -12,6 +14,7 @@ void saveLog(String logLine);
 void printSavedLogs();
 void showLedStatus(String status);
 void blinkLed(int intervalMs, int count);
+void connectToWifi();
 
 void setup() {
   pinMode(LED_PIN, OUTPUT);
@@ -27,6 +30,9 @@ void setup() {
   }
 
   Serial.println("LittleFS mounted.");
+
+  connectToWifi();
+
   Serial.println("Existing logs:");
   printSavedLogs();
   Serial.println("=== New logs start below ===");
@@ -147,4 +153,39 @@ void blinkLed(int intervalMs, int count) {
     digitalWrite(LED_PIN, LOW);
     delay(intervalMs);
   }
+}
+
+void connectToWifi() {
+  Serial.println();
+  Serial.println("=== Wi-Fi Connection Test ===");
+
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+
+  Serial.print("Connecting to Wi-Fi");
+
+  int retryCount = 0;
+
+  while (WiFi.status() != WL_CONNECTED && retryCount < 20) {
+    delay(500);
+    Serial.print(".");
+    retryCount++;
+  }
+
+  Serial.println();
+
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.println("WiFi connected.");
+    Serial.print("SSID: ");
+    Serial.println(WIFI_SSID);
+    Serial.print("IP address: ");
+    Serial.println(WiFi.localIP());
+  } else {
+    Serial.println("Wi-Fi connection failed.");
+    Serial.print("WiFi status code: ");
+    Serial.println(WiFi.status());
+  }
+
+  Serial.println("=== Wi-Fi Test Finished ===");
+  Serial.println();
 }
