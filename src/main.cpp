@@ -19,6 +19,7 @@ void printSavedLogs();
 void showLedStatus(String status);
 void blinkLed(int intervalMs, int count);
 void connectToWifi();
+void clearLogs();
 
 void setup() {
   pinMode(LED_PIN, OUTPUT);
@@ -34,6 +35,8 @@ void setup() {
   }
 
   Serial.println("LittleFS mounted.");
+
+  // clearLogs(); activate only for resetting saved logs.
 
   connectToWifi();
 
@@ -276,4 +279,13 @@ void connectToWifi() {
 
   Serial.println("=== Wi-Fi Test Finished ===");
   Serial.println();
+}
+
+void clearLogs() {
+  if (LittleFS.exists(logFilePath)) {
+    LittleFS.remove(logFilePath);
+    Serial.println("Log file cleared.");
+  } else {
+    Serial.println("No log file to clear");
+  }
 }
