@@ -46,11 +46,16 @@ void loop() {
   int pm25 = getDustValue();
 
   if (pm25 < 0) {
-    Serial.println("Failed to get PM2.5 from server. Skipping this loop.");
+    Serial.println("Failed to get PM2.5 from server.");
+    showLedStatus("CONNECTION_ERROR");
+
+    String logLine = makeLogLine(-1, "connection error");
+    saveLog(logLine);
+
     delay(5000);
     return;
   }
-  
+
   String status = getAirStatus(pm25);
 
   String logLine = makeLogLine(pm25, status);
@@ -212,13 +217,18 @@ void showLedStatus(String status) {
     delay(1000);
   } 
   else if (status == "NORMAL") {
-    blinkLed(700, 2);
+    blinkLed(500, 2);
   } 
   else if (status == "BAD") {
     blinkLed(250, 4);
   } 
   else if (status == "VERY_BAD") {
-    blinkLed(100, 8);
+    blinkLed(125, 8);
+  }
+  else if (status == "CONNECTION_ERROR") {
+    blinkLed(100, 2);
+    delay(300);
+    blinkLed(100, 2);
   }
 
   digitalWrite(LED_PIN, LOW);
